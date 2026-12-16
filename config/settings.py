@@ -1,8 +1,8 @@
 """Centralized configuration management for NEXUS HR & IT.
 
-Loads environment variables via python-dotenv, validates Phase 1 settings,
-provides clear error messages for invalid or missing configuration, and
-keeps future-phase service credentials optional in Phase 1.
+Loads environment variables via python-dotenv, validates application and Phase 2
+RAG/LLM settings, provides clear error messages for invalid or missing
+configuration, and keeps secrets out of logs and UI outputs.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from dotenv import load_dotenv
 BASE_DIR: Path = Path(__file__).resolve().parent.parent
 DATA_DIR: Path = BASE_DIR / "data"
 POLICIES_DIR: Path = DATA_DIR / "policies"
+DEFAULT_CHROMA_DIR: Path = DATA_DIR / "chroma_db"
 
 VALID_ENVIRONMENTS: frozenset[str] = frozenset(
     {"development", "staging", "production", "test"}
@@ -31,6 +32,15 @@ DEFAULT_APP_TAGLINE = "Intelligent Employee Support, Powered by AI."
 DEFAULT_APP_VERSION = "0.1.0"
 DEFAULT_APP_ENV = "development"
 DEFAULT_LOG_LEVEL = "INFO"
+
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+DEFAULT_CHROMA_COLLECTION = "nexus_hr_it_policies"
+DEFAULT_CHUNK_SIZE = 700
+DEFAULT_CHUNK_OVERLAP = 100
+DEFAULT_RAG_TOP_K = 4
+DEFAULT_RAG_MAX_DISTANCE = 0.68
+DEFAULT_MAX_UPLOAD_SIZE_MB = 5
 
 
 class ConfigurationError(ValueError):
@@ -54,10 +64,22 @@ class Settings:
     missing_required_vars: tuple[str, ...] = field(default_factory=tuple)
     warnings: tuple[str, ...] = field(default_factory=tuple)
 
+    # Phase 2 RAG & Google Gemini settings (raw API key excluded from repr)
+    gemini_api_key: str = field(default="", repr=False)
+    gemini_configured: bool = False
+    gemini_model: str = DEFAULT_GEMINI_MODEL
+    embedding_model: str = DEFAULT_EMBEDDING_MODEL
+    chroma_persist_dir: str = ""
+    chroma_collection: str = DEFAULT_CHROMA_COLLECTION
+    chunk_size: int = DEFAULT_CHUNK_SIZE
+    chunk_overlap: int = DEFAULT_CHUNK_OVERLAP
+    rag_top_k: int = DEFAULT_RAG_TOP_K
+    rag_max_distance: float = DEFAULT_RAG_MAX_DISTANCE
+    max_upload_size_mb: int = DEFAULT_MAX_UPLOAD_SIZE_MB
+
     # Future-phase configuration presence flags (never store or expose raw secrets in UI)
     openai_configured: bool = False
     anthropic_configured: bool = False
-    chroma_persist_dir: str = ""
     postgres_configured: bool = False
     mcp_server_url: str = ""
     voice_provider: str = ""
@@ -70,12 +92,72 @@ class Settings:
     @property
     def llm_configured(self) -> bool:
         """Return True if at least one LLM provider key is present in the environment."""
-        return self.openai_configured or self.anthropic_configured
+        return (
+            self.gemini_configured
+            or self.openai_configured
+            or self.anthropic_configured
+        )
+
+    @property
+    def resolved_chroma_dir(self) -> Path:
+        """Return the active ChromaDB directory path, defaulting to data/chroma_db."""
+        if self.chroma_persist_dir:
+            candidate = Path(self.chroma_persist_dir)
+            return candidate if candidate.is_absolute() else self.base_dir / candidate
+        return DEFAULT_CHROMA_DIR
 
 
 def _read_clean_var(source: Mapping[str, str], key: str) -> str:
     """Return a stripped environment variable value or empty string if unset."""
     return source.get(key, "").strip()
+
+
+def _parse_int(
+    source: Mapping[str, str],
+    key: str,
+    default: int,
+    *,
+    min_value: int,
+) -> int:
+    """Parse an integer environment variable with lower-bound validation."""
+    raw = _read_clean_var(source, key)
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError as exc:
+        raise ConfigurationError(
+            f"Invalid integer value '{raw}' for {key}."
+        ) from exc
+    if value < min_value:
+        raise ConfigurationError(
+            f"Invalid {key} value '{value}'. Must be >= {min_value}."
+        )
+    return value
+
+
+def _parse_float(
+    source: Mapping[str, str],
+    key: str,
+    default: float,
+    *,
+    min_value: float,
+) -> float:
+    """Parse a float environment variable with lower-bound validation."""
+    raw = _read_clean_var(source, key)
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise ConfigurationError(
+            f"Invalid float value '{raw}' for {key}."
+        ) from exc
+    if value < min_value:
+        raise ConfigurationError(
+            f"Invalid {key} value '{value}'. Must be >= {min_value}."
+        )
+    return value
 
 
 def validate_required_env_vars(
@@ -104,23 +186,11 @@ def load_settings(
     """Load, validate, and return centralized application settings.
 
     In non-strict mode (default for UI startup), missing required variables fall
-    back to safe Phase 1 defaults and record helpful warning messages so the
-    dashboard can surface configuration status gracefully.
+    back to safe defaults and record helpful warning messages so the dashboard
+    can surface configuration status gracefully.
 
     In strict mode, missing required variables or invalid values raise
     ``ConfigurationError`` with actionable details.
-
-    Args:
-        env_file: Optional path to a ``.env`` file. Defaults to ``BASE_DIR / '.env'``.
-        strict: When True, raise ``ConfigurationError`` on missing required vars.
-        env_override: Optional mapping used instead of ``os.environ`` (useful in tests).
-
-    Returns:
-        Populated ``Settings`` instance.
-
-    Raises:
-        ConfigurationError: If ``strict=True`` and required variables are missing,
-            or if configured values such as ``APP_ENV`` or ``LOG_LEVEL`` are invalid.
     """
     target_env_file = Path(env_file) if env_file is not None else BASE_DIR / ".env"
     env_file_loaded = False
@@ -153,7 +223,7 @@ def load_settings(
         msg = (
             f"Missing required environment variable(s): {missing_str}. "
             "Copy .env.example to .env and set these values for explicit configuration. "
-            "Using Phase 1 fallback defaults."
+            "Using fallback defaults."
         )
         if strict:
             raise ConfigurationError(
@@ -180,10 +250,29 @@ def load_settings(
             f"Invalid LOG_LEVEL value '{raw_log_level}'. Allowed values: {allowed_levels}."
         )
 
+    chunk_size = _parse_int(source, "CHUNK_SIZE", DEFAULT_CHUNK_SIZE, min_value=50)
+    chunk_overlap = _parse_int(
+        source, "CHUNK_OVERLAP", DEFAULT_CHUNK_OVERLAP, min_value=0
+    )
+    if chunk_overlap >= chunk_size:
+        raise ConfigurationError(
+            f"CHUNK_OVERLAP ({chunk_overlap}) must be smaller than CHUNK_SIZE ({chunk_size})."
+        )
+
+    rag_top_k = _parse_int(source, "RAG_TOP_K", DEFAULT_RAG_TOP_K, min_value=1)
+    rag_max_distance = _parse_float(
+        source, "RAG_MAX_DISTANCE", DEFAULT_RAG_MAX_DISTANCE, min_value=0.0
+    )
+    max_upload_size_mb = _parse_int(
+        source, "MAX_UPLOAD_SIZE_MB", DEFAULT_MAX_UPLOAD_SIZE_MB, min_value=1
+    )
+
     if not env_file_loaded and env_override is None and not env_file_exists:
         warnings.append(
-            "No .env file found at project root. Running with built-in Phase 1 defaults."
+            "No .env file found at project root. Running with built-in defaults."
         )
+
+    gemini_key = _read_clean_var(source, "GEMINI_API_KEY")
 
     return Settings(
         app_name=app_name,
@@ -198,9 +287,21 @@ def load_settings(
         env_file_loaded=env_file_loaded,
         missing_required_vars=tuple(missing_vars),
         warnings=tuple(warnings),
+        gemini_api_key=gemini_key,
+        gemini_configured=bool(gemini_key),
+        gemini_model=_read_clean_var(source, "GEMINI_MODEL") or DEFAULT_GEMINI_MODEL,
+        embedding_model=_read_clean_var(source, "EMBEDDING_MODEL")
+        or DEFAULT_EMBEDDING_MODEL,
+        chroma_persist_dir=_read_clean_var(source, "CHROMA_PERSIST_DIR"),
+        chroma_collection=_read_clean_var(source, "CHROMA_COLLECTION")
+        or DEFAULT_CHROMA_COLLECTION,
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap,
+        rag_top_k=rag_top_k,
+        rag_max_distance=rag_max_distance,
+        max_upload_size_mb=max_upload_size_mb,
         openai_configured=bool(_read_clean_var(source, "OPENAI_API_KEY")),
         anthropic_configured=bool(_read_clean_var(source, "ANTHROPIC_API_KEY")),
-        chroma_persist_dir=_read_clean_var(source, "CHROMA_PERSIST_DIR"),
         postgres_configured=bool(_read_clean_var(source, "POSTGRES_DSN")),
         mcp_server_url=_read_clean_var(source, "MCP_SERVER_URL"),
         voice_provider=_read_clean_var(source, "VOICE_PROVIDER"),

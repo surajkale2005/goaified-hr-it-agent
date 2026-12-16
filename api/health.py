@@ -114,16 +114,22 @@ def run_health_check(settings: Settings | None = None) -> HealthReport:
         else "One or more sample policy files are missing or empty in data/policies/."
     )
 
+    llm_status: ServiceState = (
+        "Operational" if active_settings.gemini_configured else "Not Configured"
+    )
     llm_detail = (
-        "API key detected in environment, but LLM orchestration is disabled in Phase 1."
-        if active_settings.llm_configured
-        else "No LLM API key configured. Not required in Phase 1."
+        f"Google Gemini ({active_settings.gemini_model}) configured for LangGraph agent."
+        if active_settings.gemini_configured
+        else "GEMINI_API_KEY not configured in environment."
     )
 
+    chroma_status: ServiceState = (
+        "Operational" if active_settings.chroma_persist_dir else "Not Configured"
+    )
     chroma_detail = (
-        f"Target directory set ({active_settings.chroma_persist_dir}); vector indexing starts in Phase 3."
+        f"ChromaDB configured at '{active_settings.chroma_persist_dir}' (collection: {active_settings.chroma_collection})."
         if active_settings.chroma_persist_dir
-        else "Vector database not configured. Scheduled for Phase 3."
+        else "CHROMA_PERSIST_DIR not set; defaults to data/chroma_db when initialized."
     )
 
     voice_detail = (
@@ -157,15 +163,15 @@ def run_health_check(settings: Settings | None = None) -> HealthReport:
         ServiceStatus(
             name="LangGraph Agent Orchestrator",
             category="AI Orchestration",
-            status="Not Configured",
+            status=llm_status,
             phase="Phase 2",
             details=llm_detail,
         ),
         ServiceStatus(
             name="ChromaDB RAG Pipeline",
             category="Retrieval",
-            status="Not Configured",
-            phase="Phase 3",
+            status=chroma_status,
+            phase="Phase 2",
             details=chroma_detail,
         ),
         ServiceStatus(

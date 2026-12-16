@@ -13,6 +13,11 @@ requires-python = ">=3.11,<3.12"
 dependencies = [
     "streamlit>=1.39.0,<2.0.0",
     "python-dotenv>=1.0.1,<2.0.0",
+    "google-genai>=1.0.0,<4.0.0",
+    "langgraph>=1.0.0,<2.0.0",
+    "chromadb>=1.0.0,<2.0.0",
+    "sentence-transformers>=3.0.0,<7.0.0",
+    "pypdf>=5.0.0,<8.0.0",
 ]
 
 [project.optional-dependencies]
@@ -38,6 +43,9 @@ include = [
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-v"
+markers = [
+    "integration: optional tests using real SentenceTransformers weights or live external APIs",
+]
 
 [tool.ruff]
 line-length = 100

@@ -1,80 +1,78 @@
-# NEXUS HR & IT — Intelligent Employee Support Platform
+# NEXUS HR & IT — Intelligent Enterprise Helpdesk AI Agent
 
-**Tagline:** *Intelligent Employee Support, Powered by AI.*  
-**Assignment:** GoAified AI Agent Engineer Internship  
-**Current Stage:** **Phase 1 — Project Foundation, Configuration, Frontend Shell & Health Diagnostics**
+<p align="center">
+
+**An AI-powered employee support platform for intelligent HR and IT assistance.**
+
+Built with Python 3.11, LangGraph, Google Gemini, ChromaDB, Sentence Transformers, and Streamlit.
+
+**Project Status:** Phase 2 — RAG + Agentic AI Intelligence Engine
+
+</p>
 
 ---
 
-## Project Overview
+## Overview
 
-**NEXUS HR & IT** is a modular, production-style HR & IT Helpdesk AI Agent platform designed to unify internal policy guidance, IT support triage, and employee self-service under a single enterprise dashboard.
+**NEXUS HR & IT** is an intelligent enterprise helpdesk platform designed to simplify employee support through grounded AI assistance.
 
-In **Phase 1**, this repository delivers the foundational Python architecture, centralized environment and logging management, an enterprise Streamlit dashboard (`NEXUS HR & IT`), application health diagnostics, fictional demonstration policy documents, and automated `pytest` tests.
+Phase 1 established the modular project architecture, centralized configuration, logging, health diagnostics, and enterprise Streamlit dashboard. **Phase 2** adds the complete Retrieval Augmented Generation (RAG) pipeline and LangGraph agent workflow so employees can query verified HR and IT policy documents with traceable source citations.
 
-> **Important Scope Notice:** AI orchestration (LangGraph), vector search (ChromaDB RAG), database tools (PostgreSQL + MCP), security guardrails (prompt injection & PII redaction), voice I/O, and Docker Compose are **not implemented yet**. They are scheduled for Phases 2–6 and are explicitly marked as *"Coming in future phases"* across the UI and documentation.
+> **Scope Notice:** PostgreSQL employee lookups via MCP, dedicated PII redaction/guardrail middleware, voice I/O, and Docker Compose deployment remain planned for subsequent phases and are not yet active.
 
 ---
 
 ## Problem Statement
 
-Growing organizations struggle with fragmented internal support:
-- HR policies (leave, remote work, onboarding) and IT procedures (password resets, hardware provisioning, access approvals) live in static, hard-to-search documents.
-- Support teams repeatedly answer routine questions instead of handling complex escalations.
-- Naive AI chatbots risk leaking sensitive employee PII, hallucinating company rules, or falling victim to prompt injection attacks.
+Employees frequently depend on HR and IT teams for repetitive policy questions, including:
+- Annual leave, sick leave, and hybrid work rules.
+- Onboarding timelines and attendance expectations.
+- Password/MFA standards, laptop allocation, software access, and IT support SLAs.
 
----
-
-## Key Objectives
-
-1. **Modular Enterprise Architecture:** Separate UI, configuration, orchestration, retrieval, database/MCP, security, voice, and API layers cleanly.
-2. **Reliable Foundation First (Phase 1):** Ensure clean Python 3.11 packaging, strict secret hygiene, graceful configuration handling, and automated health checks before adding AI complexity.
-3. **Production-Ready Roadmap (Phases 2–6):** Incrementally integrate LangGraph orchestration, ChromaDB RAG, PostgreSQL via MCP, AI security guardrails, voice I/O, and Docker Compose.
+NEXUS reduces manual support friction by retrieving verified policy excerpts from ChromaDB and synthesizing concise, source-cited answers with LangGraph and Google Gemini—while refusing out-of-scope or unsupported questions instead of hallucinating.
 
 ---
 
 ## Technology Stack
 
-### Active in Phase 1
-- **Language:** Python 3.11
-- **Frontend UI:** Streamlit (`>=1.39.0`)
-- **Configuration:** `python-dotenv` + typed dataclasses (`config/settings.py`)
-- **Logging:** Python standard `logging` (`config/logging_config.py`)
-- **Testing:** `pytest`
-
-### Planned for Future Phases (Not Installed / Not Active Yet)
-- **Agent Orchestration:** LangGraph & LLM providers (Phase 2)
-- **RAG & Vector Store:** ChromaDB (Phase 3)
-- **Employee Data & Tools:** PostgreSQL via Model Context Protocol (MCP) (Phase 4)
-- **Security Guardrails:** Prompt injection detection, PII redaction, HR/IT topic restrictions (Phase 5)
-- **Voice & Containerization:** Speech-to-Text / Text-to-Speech & Docker Compose (Phase 6)
+| Layer | Technology | Status |
+|---|---|---|
+| Language | Python 3.11 | Active (Phase 1+) |
+| Frontend | Streamlit | Active (Phase 1+) |
+| Configuration & Logging | `python-dotenv`, Python `logging` | Active (Phase 1+) |
+| Document Loaders | `pypdf`, UTF-8 TXT loader | Active (Phase 2) |
+| Embeddings | `sentence-transformers/all-MiniLM-L6-v2` (CPU) | Active (Phase 2) |
+| Vector Database | ChromaDB (`data/chroma_db/`, cosine space) | Active (Phase 2) |
+| Agent Orchestration | LangGraph (`StateGraph`) | Active (Phase 2) |
+| LLM | Google Gemini (`google-genai`, default `gemini-2.5-flash`) | Active (Phase 2) |
+| Testing | Pytest | Active (Phase 1+) |
+| Database & MCP | PostgreSQL + MCP Server | Planned (Future Phases) |
+| Security Middleware | Prompt Injection & PII Redaction | Planned (Future Phases) |
+| Voice & Containers | Whisper / TTS & Docker Compose | Planned (Future Phases) |
 
 ---
 
-## Architecture
-
-Phase 1 establishes clean package boundaries so future capabilities plug in without refactoring the core application:
+## Phase 2 Architecture
 
 ```text
-User Browser
+Employee Question (Streamlit AI Helpdesk)
     │
     ▼
-Streamlit Frontend (app.py -> frontend/views.py, frontend/components/)
-    │
-    ├──► Config & Logging (config/settings.py, config/logging_config.py)
-    ├──► Health Diagnostics (api/health.py)
-    └──► Sample Policy Assets (data/policies/hr_policy.txt, it_policy.txt)
-
-Future Phases (Scaffolded Packages):
-    ├──► agent/          (Phase 2: LangGraph nodes & prompts)
-    ├──► rag/            (Phase 3: ChromaDB ingestion & retrieval)
-    ├──► database/       (Phase 4: PostgreSQL models & connection)
-    ├──► mcp_server/     (Phase 4: MCP tools for HR/IT actions)
-    ├──► security/       (Phase 5: Prompt injection, PII redaction, topic guard)
-    └──► voice/          (Phase 6: STT & TTS audio pipeline)
+LangGraph StateGraph (agent/graph.py)
+    ├──► receive_question
+    ├──► retrieve_policy_context ──► PolicyRetriever (rag/retriever.py)
+    │                                   └──► ChromaDB + all-MiniLM-L6-v2
+    ├──► validate_relevance
+    │       ├──[No relevant chunks]──► safe_refusal ──► END
+    │       └──[Relevant chunks]─────► generate_grounded_answer (GeminiService)
+    │                                      └──► attach_sources (rag/citations.py) ──► END
 ```
 
-See [docs/architecture.md](docs/architecture.md) for a detailed architectural breakdown.
+Detailed documentation:
+- [docs/architecture.md](docs/architecture.md) — Core Phase 1 platform foundation
+- [docs/rag_architecture.md](docs/rag_architecture.md) — Phase 2 RAG, chunking, ChromaDB, Gemini, and LangGraph design
+- [docs/rag_evaluation.md](docs/rag_evaluation.md) — Empirical cosine distance calibration and test strategy
+- [docs/setup.md](docs/setup.md) — Beginner-friendly installation guide
 
 ---
 
@@ -83,152 +81,117 @@ See [docs/architecture.md](docs/architecture.md) for a detailed architectural br
 ```text
 goaified-hr-it-agent/
 ├── app.py                      # Streamlit entry point
-├── requirements.txt            # Phase 1 Python dependencies
-├── pyproject.toml              # Project metadata, pytest, and lint config
-├── .env.example                # Environment variable template (no real secrets)
-├── .gitignore                  # Ignores .env, .venv, caches, and local DBs
+├── requirements.txt            # Phase 1 + Phase 2 dependencies
+├── pyproject.toml              # Package metadata, pytest & ruff config
+├── .env.example                # Environment template (no real secrets)
+├── .gitignore                  # Ignores .env*, .venv, chroma_db, caches
 ├── LICENSE                     # MIT License
-├── README.md                   # Project documentation
+├── README.md
 ├── config/
-│   ├── settings.py             # Centralized settings & env validation
-│   └── logging_config.py       # Standardized application logging
+│   ├── settings.py             # Centralized env settings & validation
+│   └── logging_config.py       # Standardized logging setup
 ├── api/
 │   └── health.py               # Application & subsystem health checks
+├── rag/
+│   ├── document_loader.py      # TXT & PDF (pypdf) document extraction
+│   ├── chunking.py             # Overlapping chunking (700/100) + metadata
+│   ├── embeddings.py           # Cached CPU SentenceTransformer wrapper
+│   ├── vector_store.py         # Persistent ChromaDB wrapper
+│   ├── ingestion.py            # Batch, single-file & safe upload ingestion
+│   ├── retriever.py            # Semantic retrieval + distance threshold
+│   └── citations.py            # Traceable non-fabricated source citations
+├── integrations/
+│   └── gemini_client.py        # google-genai SDK wrapper + error handling
+├── agent/
+│   ├── state.py                # Typed HelpdeskAgentState
+│   ├── graph.py                # Compiled LangGraph StateGraph
+│   ├── prompts/system_prompt.py
+│   └── nodes/
+│       ├── retrieve.py
+│       ├── validate_context.py
+│       └── generate_answer.py
 ├── frontend/
-│   ├── styles.py               # Dark navy / white enterprise CSS theme
-│   ├── views.py                # 7 dashboard section views
-│   ├── components/
-│   │   ├── sidebar.py          # Navigation sidebar component
-│   │   └── ui_cards.py         # Reusable cards, badges, banners, policy viewer
-│   └── assets/                 # Static frontend assets (placeholder)
-├── agent/                      # Future Phase 2: LangGraph nodes & prompts
-│   ├── nodes/
-│   └── prompts/
-├── rag/                        # Future Phase 3: ChromaDB RAG pipeline
-├── mcp_server/                 # Future Phase 4: MCP server & tools
-│   └── tools/
-├── database/                   # Future Phase 4: PostgreSQL persistence
-├── security/                   # Future Phase 5: Guardrails & PII redaction
-├── voice/                      # Future Phase 6: Voice I/O pipeline
-├── integrations/               # Future external service connectors
+│   ├── styles.py
+│   ├── views.py                # Interactive AI Helpdesk + dashboard views
+│   └── components/
 ├── data/
-│   ├── policies/
-│   │   ├── hr_policy.txt       # Fictional HR demonstration policy
-│   │   └── it_policy.txt       # Fictional IT demonstration policy
-│   └── sample_employees/       # Future Phase 4 employee seed data
-├── tests/                      # Automated pytest suite
-├── docs/
-│   ├── architecture.md         # Detailed architecture documentation
-│   ├── setup.md                # Beginner-friendly setup guide
-│   └── screenshots/            # UI screenshot directory
-├── scripts/                    # Future ingestion & utility scripts
-└── .github/workflows/          # Future CI/CD pipelines
+│   ├── policies/               # Fictional HR & IT demonstration policies
+│   └── chroma_db/              # Persistent ChromaDB storage (git-ignored)
+├── mcp_server/, database/, security/, voice/  # Planned future phases
+├── tests/                      # Automated Phase 1 & Phase 2 pytest suites
+└── docs/
 ```
 
 ---
 
-## Installation Instructions
+## Installation & Environment Setup
 
-### Prerequisites
-- **Python 3.11**
-- **Git**
-
-### 1. Clone and enter the repository
-```bash
-git clone <your-repository-url>
-cd goaified-hr-it-agent
-```
-
-### 2. Create and activate a Python 3.11 virtual environment
+### 1. Create and activate a Python 3.11 virtual environment
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate   # macOS / Linux
 # .venv\Scripts\activate    # Windows PowerShell
 ```
 
-### 3. Install dependencies
+### 2. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-## Environment Setup
-
-Copy `.env.example` to `.env`:
+### 3. Configure environment variables
 ```bash
 cp .env.example .env
 ```
 
-> **Note:** Phase 1 does **not** require an LLM API key, PostgreSQL database, or ChromaDB instance. Even if `.env` is missing, the app starts gracefully using safe fallback defaults and displays a clear configuration notice in the UI.
+Edit `.env` and add your Google Gemini API key (optional for unit tests, required for live LLM answer generation):
+```ini
+GEMINI_API_KEY="your-gemini-api-key"
+GEMINI_MODEL="gemini-2.5-flash"
+```
 
-See [docs/setup.md](docs/setup.md) for a complete walkthrough.
+Key Phase 2 settings in `.env.example`:
+- `EMBEDDING_MODEL="sentence-transformers/all-MiniLM-L6-v2"`
+- `CHROMA_PERSIST_DIR="./data/chroma_db"`
+- `CHROMA_COLLECTION="nexus_hr_it_policies"`
+- `CHUNK_SIZE="700"`
+- `CHUNK_OVERLAP="100"`
+- `RAG_TOP_K="4"`
+- `RAG_MAX_DISTANCE="0.68"`
+- `MAX_UPLOAD_SIZE_MB="5"`
 
 ---
 
 ## How to Run
 
-### Run the Streamlit Application
+### Start the Streamlit Application
 ```bash
 streamlit run app.py
 ```
-Then open the local URL printed in your terminal (typically `http://localhost:8501`).
+1. Open the **AI Helpdesk** tab in the sidebar.
+2. Click **Index Sample Policies** (or upload a `.txt` / `.pdf` policy file).
+3. Ask HR or IT policy questions and inspect the grounded answer and **Verified Sources** expander.
 
-### Run the Test Suite
+### Run Automated Tests
+Run all unit and local integration tests:
 ```bash
-pytest
+python -m pytest -v
+```
+
+Run fast unit tests only (excluding real SentenceTransformers integration tests):
+```bash
+python -m pytest -v -m "not integration"
 ```
 
 ---
 
-## Current Implementation Status
+## Current Limitations
 
-| Feature / Subsystem | Status | Phase |
-| :--- | :--- | :--- |
-| Modular Project Structure | **Completed** | Phase 1 |
-| Centralized Config & `.env` Validation | **Completed** | Phase 1 |
-| Structured Python Logging | **Completed** | Phase 1 |
-| Enterprise Streamlit UI (`NEXUS HR & IT`) | **Completed** | Phase 1 |
-| Application Health & Readiness Check | **Completed** | Phase 1 |
-| Fictional HR & IT Sample Policies | **Completed** | Phase 1 |
-| Phase 1 `pytest` Suite | **Completed** | Phase 1 |
-| LangGraph Agent Orchestration | Planned | Phase 2 |
-| ChromaDB RAG Policy Search | Planned | Phase 3 |
-| PostgreSQL + MCP Integration | Planned | Phase 4 |
-| Prompt Injection, PII Redaction & Topic Guard | Planned | Phase 5 |
-| Voice Input/Output & Docker Compose | Planned | Phase 6 |
-
----
-
-## Development Roadmap
-
-1. **Phase 1 (Current):** Architecture, configuration, logging, health checks, enterprise UI shell, sample policy data, documentation, and foundational tests.
-2. **Phase 2:** LangGraph stateful agent workflow, intent routing, and LLM integration.
-3. **Phase 3:** ChromaDB vector indexing and grounded RAG retrieval over HR/IT policies.
-4. **Phase 4:** PostgreSQL schema and MCP server tools for employee records and IT tickets.
-5. **Phase 5:** Security middleware (prompt injection defense, PII redaction, topic restrictions).
-6. **Phase 6:** Voice I/O (STT/TTS), Docker Compose orchestration, CI workflows, and end-to-end integration tests.
-
----
-
-## Security Considerations
-
-- **No Hardcoded Secrets:** All credentials are read exclusively from environment variables via `python-dotenv`.
-- **`.env` Protection:** `.env` is listed in `.gitignore` so local secrets are never committed.
-- **Safe Status Reporting:** Health checks report only whether optional keys are configured (`bool`), never exposing raw secret values in logs or UI output.
-- **Future Guardrails:** Prompt injection filtering, PII redaction, and strict HR/IT topic enforcement will sit in `security/` before any LLM or MCP call in Phase 5.
-
----
-
-## Future Improvements
-
-- Multi-turn conversational memory persisted per session
-- Role-based access control (RBAC) for HR administrators vs. general employees
-- Automated CI pipeline in `.github/workflows/` running `pytest`, linting, and secret scanning
-- Containerized multi-service deployment (`app`, `postgres`, `mcp_server`) via Docker Compose
+- **MCP & PostgreSQL Not Implemented:** Employee-specific database lookups and ticket creation are deferred to future phases.
+- **No Dedicated Guardrail/PII Middleware Yet:** Automated PII redaction and standalone prompt-injection classifiers will be added in the security phase.
+- **Demonstration Data Only:** Sample policies in `data/policies/` are fictional demonstration data, and this repository is not configured for production deployment.
 
 ---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+MIT License — see [LICENSE](LICENSE).
