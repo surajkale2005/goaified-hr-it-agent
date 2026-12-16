@@ -1,0 +1,60 @@
+================================================================================
+FICTIONAL DEMONSTRATION DATA — FOR TESTING AND DEVELOPMENT ONLY
+Organization: NEXUS Enterprise Demo Corp (Fictional)
+Document: Human Resources Policy Handbook (Sample v1.0)
+Notice: All policies, figures, and email addresses below are fictional examples
+created solely for Phase 1 demonstration of the NEXUS HR & IT Helpdesk project.
+================================================================================
+
+1. ANNUAL LEAVE POLICY
+----------------------
+- Full-time employees accrue 20 paid annual leave days per calendar year
+  (pro-rated monthly at 1.67 days per month for mid-year joiners).
+- Employees may carry forward up to 5 unused annual leave days into the first
+  quarter (January 1 – March 31) of the following year.
+- Leave requests of 1–3 consecutive days should be submitted at least 5 business
+  days in advance via the Employee Services portal.
+- Leave requests exceeding 3 consecutive days require manager approval at least
+  14 calendar days in advance.
+
+2. SICK LEAVE
+-------------
+- Employees receive up to 10 paid sick leave days per calendar year for personal
+  illness, medical appointments, or acute recovery.
+- Employees must notify their direct manager before 10:00 AM local time on the
+  first day of absence.
+- Absences lasting 3 or more consecutive business days require a standard
+  medical fitness certificate upon return to work.
+- Unused sick leave does not carry over or pay out upon separation.
+
+3. WORK FROM HOME (HYBRID & REMOTE WORK)
+----------------------------------------
+- Standard full-time roles operate under a hybrid schedule: 3 core days in
+  office (Tuesday, Wednesday, Thursday) and 2 remote days (Monday, Friday).
+- Employees working from home must maintain reliable broadband connectivity,
+  use the company VPN for internal systems, and remain reachable during core
+  collaboration hours (10:00 AM – 4:00 PM local time).
+- Temporary full-remote arrangements (up to 2 weeks per year) require written
+  approval from both the department lead and HR Operations.
+
+4. ATTENDANCE & WORKING HOURS
+-----------------------------
+- Standard working hours are 40 hours per week (Monday through Friday,
+  9:00 AM – 6:00 PM local time, including a 1-hour lunch break).
+- Flexible start windows are permitted between 8:00 AM and 10:30 AM with team
+  lead alignment.
+- Repeated unscheduled absences or tardiness without prior notification will be
+  reviewed by HR Business Partners in accordance with team guidelines.
+
+5. EMPLOYEE ONBOARDING
+----------------------
+- Pre-boarding (T-5 business days): HR verifies offer acceptance, collects tax
+  and payroll forms, and triggers IT hardware provisioning.
+- Day 1 Orientation: New hires attend the HR Welcome Briefing, receive corporate
+  credentials, and complete mandatory workplace conduct and security training.
+- Week 1–2 Checkpoints: Managers assign an onboarding buddy and conduct 30-, 60-,
+  and 90-day milestone reviews.
+
+================================================================================
+END OF FICTIONAL DEMONSTRATION HR POLICY
+================================================================================

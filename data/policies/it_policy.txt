@@ -1,0 +1,68 @@
+================================================================================
+FICTIONAL DEMONSTRATION DATA — FOR TESTING AND DEVELOPMENT ONLY
+Organization: NEXUS Enterprise Demo Corp (Fictional)
+Document: Information Technology & Security Policy (Sample v1.0)
+Notice: All policies, SLA targets, and procedures below are fictional examples
+created solely for Phase 1 demonstration of the NEXUS HR & IT Helpdesk project.
+================================================================================
+
+1. PASSWORD & AUTHENTICATION SECURITY
+-------------------------------------
+- All corporate accounts must use a minimum 14-character passphrase combining
+  uppercase, lowercase, numeric, and symbol characters.
+- Multi-Factor Authentication (MFA) via hardware key or approved authenticator
+  app is mandatory for SSO, VPN, email, and source code repositories.
+- Passwords must never be shared, written down in plaintext, or reused across
+  personal accounts.
+- Suspected credential compromise must be reported to IT Security within
+  30 minutes for immediate token revocation and password reset.
+
+2. LAPTOP ALLOCATION & HARDWARE LIFECYCLE
+-----------------------------------------
+- New full-time employees receive one standard-issue encrypted corporate laptop
+  (16 GB RAM minimum for general roles; 32 GB RAM for engineering roles) at
+  least 1 business day prior to start date.
+- Standard hardware refresh occurs every 36 months, or earlier if certified
+  unrepairable by IT Operations.
+- Corporate devices remain company property and must be returned in good
+  condition on the employee's final working day.
+- Lost or stolen laptops must be reported immediately so IT can execute remote
+  device lock and disk wipe.
+
+3. SOFTWARE ACCESS & LICENSING
+------------------------------
+- Only IT-approved software listed in the Enterprise Software Catalog may be
+  installed on corporate endpoints.
+- Access to privileged systems (production databases, cloud admin consoles,
+  payroll tools) follows the Principle of Least Privilege and requires manager
+  plus system-owner approval.
+- Unlicensed, pirated, or unvetted browser extensions and desktop utilities are
+  strictly prohibited.
+- Inactive SaaS licenses (no login for 45 consecutive days) are automatically
+  reclaimed by IT Asset Management.
+
+4. IT SUPPORT REQUESTS & SLA TARGETS
+------------------------------------
+- Employees should submit non-urgent requests (software licenses, peripheral
+  requests, account permissions) through the NEXUS IT Support portal.
+- Target Response SLAs (fictional demonstration benchmarks):
+  * Priority 1 (Critical outage / security incident): 15 minutes
+  * Priority 2 (Blocked employee / VPN or SSO failure): 2 business hours
+  * Priority 3 (Standard software / hardware request): 1 business day
+  * Priority 4 (General how-to inquiry): 2 business days
+- Never share passwords or sensitive PII inside public support channels.
+
+5. DATA SECURITY & ACCEPTABLE USE
+---------------------------------
+- All corporate data is classified into Public, Internal, Confidential, or
+  Restricted tiers. Employee PII and financial records are Restricted.
+- Full-disk encryption (FileVault / BitLocker) and automatic screen lock
+  (5 minutes idle) must remain enabled on all endpoints.
+- Restricted or Confidential data must not be uploaded to unapproved external
+  AI tools, personal cloud storage, or personal email accounts.
+- Removable USB storage devices are disabled by default unless an exception is
+  approved by Information Security.
+
+================================================================================
+END OF FICTIONAL DEMONSTRATION IT POLICY
+================================================================================

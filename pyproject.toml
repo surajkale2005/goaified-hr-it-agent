@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "goaified-hr-it-agent"
+version = "0.1.0"
+description = "NEXUS HR & IT — Enterprise HR & IT Helpdesk AI Agent (Phase 1 Foundation)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "streamlit>=1.39.0,<2.0.0",
+    "python-dotenv>=1.0.1,<2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = [
+    "agent*",
+    "api*",
+    "config*",
+    "database*",
+    "frontend*",
+    "integrations*",
+    "mcp_server*",
+    "rag*",
+    "security*",
+    "voice*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
